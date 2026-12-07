@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.blend1
+*.blend2
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
