@@ -1,6 +1,6 @@
 bl_info = {
     "name": "CineFilm Realism Compositor",
-    "author": "Antigravity Studio",
+    "author": "khallure studios",
     "version": (1, 1, 0),
     "blender": (5, 0, 0),
     "location": "3D Viewport / Compositor / Image Editor > N-Panel > CineFilm",
