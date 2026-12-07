@@ -1,64 +1,77 @@
-# CineFilm Realism Compositor (`v1.1.0`)
+# CineFilm Realism Compositor (`v2.0.0`)
 
-A single-file, zero-dependency **Blender 5.0+** (verified on **Blender 5.3.0**) compositor add-on & script that gives 3D renders and already-rendered images (`PNG` / `JPG` / `EXR`) a rich, controllable **35mm film look** — combining exposure/white balance, Pro-Mist dreamy glow, highlight bloom, anamorphic & star streaks, 35mm film halation, lens ghosts, optical lens imperfections, film color grading, optical vignette, and animated 35mm film grain.
+**by khallure studios**
 
-> **Panduan Bahasa Indonesia:** Baca panduan lengkap beserta kamus semua slider di [`CARA_PAKAI.md`](CARA_PAKAI.md).
+An official **Blender 5.0+** Extension (verified on **Blender 5.3.0**) and quick-run compositor suite that brings **photochemical 35mm film physics, optical camera artifacts, GPU 3D `.cube` LUTs, and built-in zero-reinstall Auto-Update** to both linear HDR 3D renders and already-rendered images (`PNG` / `JPG` / `EXR`).
+
+> **Panduan Bahasa Indonesia:** Baca panduan lengkap + penjelasan awam setiap fitur di [`CARA_PAKAI.md`](CARA_PAKAI.md).
 
 ---
 
-## Installation
+## Installation & Zero-Reinstall Auto-Update
 
-### Option 1: Install Permanently as a Blender Add-on (Recommended)
-1. Download [`CineFilm_Realism_Compositor.py`](CineFilm_Realism_Compositor.py).
-2. Open **Blender 5.0+** → **Edit → Preferences → Add-ons**.
-3. Click the top-right dropdown (`▾`) → **Install from Disk...**.
-4. Select `CineFilm_Realism_Compositor.py`, then enable **Compositing: CineFilm Realism Compositor**.
-5. Press **`N`** in the **3D Viewport**, **Compositor**, or **Image Editor** and open the **`CineFilm`** tab.
+### Option 1: Install as Official Blender 5.x Extension (Recommended)
+1. Download `cinefilm_realism-2.0.0.zip` from **Releases** (or build locally with `python build_extension.py`).
+2. In **Blender 5.0+**: **Edit → Preferences → Get Extensions** → click `▾` → **Install from Disk...** → select `cinefilm_realism-2.0.0.zip`.
+3. Press **`N`** in the **3D Viewport**, **Compositor**, or **Image Editor** and open the **`CineFilm`** tab.
+
+### Built-In Auto-Update (No Uninstall Needed!)
+Inside the **`CineFilm`** panel (Section **6. Auto-Update**) or **Edit → Preferences → Add-ons → CineFilm Realism Compositor**:
+- **Via GitHub:** Click **Check Update** → **Update Now (1-Click)** to download & overwrite files in place directly from `khallure/CineFilms-Blender-Add-ons` *(requires `Preferences → System → Network → Allow Online Access`; supports Private repos via optional Personal Access Token)*.
+- **Via Local Repo Sync:** Point `Folder Repo Lokal` to your local clone of this repo and click **Via Repo Lokal** to sync updates offline in 1 click without ever uninstalling.
+- **Persistent User Presets:** Custom presets saved as JSON live safely inside Blender's `CONFIG/cinefilm_realism/presets/` directory and **survive all updates**.
 
 ### Option 2: Quick Run via Scripting Tab
-1. Open Blender's **Scripting** workspace.
-2. Open `CineFilm_Realism_Compositor.py` and click **Run Script (`▶`)**.
-3. Press **`N`** in the **3D Viewport**, **Compositor**, or **Image Editor** and select the **`CineFilm`** tab.
+Open [`CineFilm_Realism_Compositor.py`](CineFilm_Realism_Compositor.py) inside Blender's **Scripting** workspace and click **Run Script (`▶`)**.
 
 ---
 
-## Key Features
+## What's New in `v2.0.0`
 
-### 11 Collapsible Modular Stages
-Every stage lives inside the `CineFilm_Realism_Master` node group and has its own **ON/OFF** panel toggle:
+### 14 Modular Photochemical Stages (`CineFilm_Realism_Master`)
+1. **01. Exposure & White Balance** — Pre-grade exposure, Kelvin warmth, magenta/green tint, and non-destructive **LDR Image Mode (`PNG`/`JPG`)** highlight knee for crisp glare on 8-bit renders.
+2. **02. Dreamy Glow (Pro-Mist)** — Black Pro-Mist soft optical halation.
+3. **03. Highlight Bloom** — Tight specular & practical light bloom.
+4. **04. Optical Aperture Kernel *(NEW)*** — Blender 5.x **Kernel Glare** driven by `CompositorNodeBokehImage` (adjustable blades, roundness, catadioptric ring, and chromatic shift).
+5. **05. Anamorphic & Star Streaks** — Horizontal cinema flares or 4–16 point stars.
+6. **06. 35mm Film Halation *(UPGRADED)*** — Dual-layer red-emulsion scatter (warm orange core + deep crimson outer bounce).
+7. **07. Lens Ghosts & Dirt *(UPGRADED)*** — Internal lens ghosts + highlight-masked procedural Voronoi optical lens dust.
+8. **08. Camera Lens Optics** — Micro Gaussian softness, radial barrel/pincushion distortion, and edge chromatic aberration.
+9. **09. Log Film Color & Density *(UPGRADED)*** — Grades inside **`AgX Log`** space with **Subtractive CMY Film Density**, Split-Tone LGG, smooth S-curve, shadow-only Matte Toe Lift, Saturation, and Gamma.
+10. **10. Custom 3D `.cube` LUT Loader *(NEW)*** — Built-in zero-dependency `.cube` parser + bit-exact GPU trilinear interpolation sub-group (`CineFilm_3D_LUT`) with `LUT Strength` and optional `AgX Log` mapping.
+11. **11. Optical Vignette** — Resolution & aspect-independent elliptical-to-circular edge falloff.
+12. **12. 35mm Grain & Gate Motion *(UPGRADED)*** — Powered 100% by native **`CompositorNodeSceneTime`** (**zero Python drivers**, render-farm safe): multi-scale clumped RGB film grain, **Gate Weave**, and **Film Breath (Flicker)**.
+13. **13. Micro Sharpen & Letterbox *(NEW)*** — Diamond micro-sharpen + adjustable cinema letterbox (`1.85:1`, `2.39:1` Cinemascope).
+14. **14. Master Mix, Wipe & False Color *(NEW)*** — Before/After **Master Mix**, interactive **Split-Screen Wipe**, and **ARRI-style False Color Exposure Monitor**.
 
-1. **01. Exposure & White Balance** — Pre-grade exposure, warmth (`-Cool / +Warm`), tint (`-Green / +Magenta`), plus **LDR Image Mode (`PNG`/`JPG`)** for highlight-knee glare tapping without clipping.
-2. **02. Dreamy Glow (Pro-Mist)** — Soft, organic Black Pro-Mist-style halation around bright highlights.
-3. **03. Highlight Bloom** — Tight specular bloom for lights, emissive materials, and metallic glints.
-4. **04. Anamorphic & Star Streaks** — Cinema horizontal flares (`Streaks Count = 2`, `0°`) or 4/6-point star bursts.
-5. **05. 35mm Film Halation** — Classic red-orange emulsion glow around high-contrast bright edges.
-6. **06. Lens Ghosts** — Subtle internal lens reflections opposite bright light sources.
-7. **07. Camera Lens Optics** — Micro softness, subtle barrel distortion, and edge chromatic aberration.
-8. **08. Film Color Grade** — Lift/Gamma/Gain split toning, smooth S-curve filmic contrast, shadow-only matte black toe lift, saturation, and gamma.
-9. **09. Optical Vignette** — Aspect-independent edge falloff with adjustable elliptical-to-circular roundness.
-10. **10. 35mm Film Grain** — Luminance-weighted 4D film grain with optional per-frame animation (`#frame * 0.371`).
-11. **11. Micro Sharpen & Master** — Diamond sharpen detail recovery, Before/After **Master Mix**, and original alpha restoration.
+### 10 Curated Built-In Film Presets + JSON User Presets
+- `Kodak 2383 Warm Cinema`
+- `Dreamy Golden Commercial`
+- `Moody Teal & Orange`
+- `Anamorphic Night & Glow`
+- `Clean Photoreal Studio`
+- `Soft Pastel Film Dream`
+- `Fujifilm 3513 Emerald Cinema` *(NEW)*
+- `CineStill 800T Night Halation` *(NEW)*
+- `Kodak Portra 400 Editorial` *(NEW)*
+- `Ilford HP5 Classic B&W` *(NEW)*
 
-### 6 Curated Cinema Presets
-- **Kodak 2383 Warm Cinema** — Balanced theatrical print look: warm natural contrast, fine grain, subtle halation.
-- **Dreamy Golden Commercial** — Luxury commercial glow with golden Pro-Mist, bloom, and 4-point star streaks.
-- **Moody Teal & Orange** — Deep teal shadows, warm highlights, and wide anamorphic streaks.
-- **Anamorphic Night & Glow** — Strong horizontal cinema flares, lens ghosts, and night halation.
-- **Clean Photoreal Studio** — Natural camera optics without shifting brand or product colors.
-- **Soft Pastel Film Dream** — Gentle matte blacks, misty bloom, and soft nostalgic pastel tones.
-
-### Dual Workflow (3D HDR & External Images)
-- **3D Render (`AgX`)**: Directly grades linear HDR render layers with optional live camera viewport compositing.
-- **External Image (`PNG` / `JPG` / `EXR`)**: Load any image in one click — automatically syncs render resolution, switches the input source, and selects `Standard` + `LDR Image Mode` (for PNG/JPG) or `AgX` (for 32-bit EXR/HDR).
+### Pro Workflow Tools
+- **Non-Destructive `Insert (Keep)` Mode:** Inject `CineFilm_Realism_Master` before `Group Output` without erasing your existing compositor tree.
+- **Quick Color Management Switcher:** One-click switching between **`AgX`**, **`ACES 2.0`**, **`Khronos PBR Neutral`**, and **`Standard (LDR)`**.
+- **`Draft (Fast)` vs `Final (High)` Quality Mode:** Instant switch across all Glare nodes.
 
 ---
 
 ## Visual QA Previews
 
-### 3D Linear HDR (`AgX`) Before / After
+### 3D Linear HDR (`AgX`) — Original vs Kodak 2383 vs Fuji 3513 Emerald vs Ilford HP5 B&W
 ![3D HDR Before and After](preview_verify/QA_B_3D_HDR_BeforeAfter.png)
 
-### Rendered Image (`PNG` LDR Mode) Before / After
+### v2.0 Features Showcase — Split Wipe | False Color | Aperture Kernel & Lens Dirt | Custom `.cube` LUT & 2.39:1 Letterbox
+![v2.0 Features Showcase](preview_verify/QA_C_v2_Features_Showcase.png)
+
+### Rendered Image (`PNG` LDR Mode) — Original vs Kodak 2383 vs Dreamy Gold vs CineStill 800T
 ![Rendered Image Before and After](preview_verify/QA_A_RealRender_BeforeAfter.png)
 
 ---
@@ -67,16 +80,9 @@ Every stage lives inside the `CineFilm_Realism_Master` node group and has its ow
 
 | Path | Description |
 |---|---|
-| [`CineFilm_Realism_Compositor.py`](CineFilm_Realism_Compositor.py) | Main Blender 5.0+ add-on and compositor node-group builder script |
-| [`CARA_PAKAI.md`](CARA_PAKAI.md) | Complete Bahasa Indonesia usage guide & slider reference |
-| [`preview_verify/`](preview_verify/) | Before/After visual QA comparison sheets |
-
----
-
-## Changelog
-
-- **v1.1.0**
-  - Registered the `CineFilm` N-panel across **3D Viewport**, **Compositor**, and **Image Editor**.
-  - Added clean add-on re-registration guards (`_safe_unregister_existing`) aligned with RNA `bl_idname` classes.
-  - Added `LDR Image Mode (PNG/JPG)` non-destructive highlight-knee tap for realistic glare on 8-bit renders.
-  - Verified on **Blender 5.3.0** with zero deprecation warnings.
+| [`cinefilm_realism/`](cinefilm_realism/) | Official Blender 5.x Extension package (`blender_manifest.toml`, nodes, LUT engine, presets, auto-updater, UI) |
+| [`CineFilm_Realism_Compositor.py`](CineFilm_Realism_Compositor.py) | Quick-run launcher for Blender's Scripting tab |
+| [`build_extension.py`](build_extension.py) | Local Extension validator, `.zip` builder & `index.json` generator |
+| [`.github/workflows/release.yml`](.github/workflows/release.yml) | Automated GitHub Release Extension packager on `v*` tags |
+| [`CARA_PAKAI.md`](CARA_PAKAI.md) | Complete Bahasa Indonesia usage guide |
+| [`preview_verify/`](preview_verify/) | Before/After & feature showcase visual QA contact sheets |

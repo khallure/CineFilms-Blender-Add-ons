@@ -10,3 +10,7 @@ Thumbs.db
 Desktop.ini
 .vscode/
 .idea/
+dist/
+*.zip
+.backup/
+preview_verify/_tmp*

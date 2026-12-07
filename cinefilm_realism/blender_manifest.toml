@@ -1,0 +1,21 @@
+schema_version = "1.0.0"
+
+id = "cinefilm_realism"
+version = "2.0.0"
+name = "CineFilm Realism Compositor"
+tagline = "Photochemical 35mm film look, optical glare & 3D LUT compositor"
+maintainer = "khallure studios"
+type = "add-on"
+website = "https://github.com/khallure/CineFilms-Blender-Add-ons"
+
+blender_version_min = "5.0.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+
+tags = ["Compositing", "Camera", "Render"]
+
+[permissions]
+network = "Check and download CineFilm add-on updates from GitHub"
+files = "Load custom .cube LUTs, external images, and save user presets"

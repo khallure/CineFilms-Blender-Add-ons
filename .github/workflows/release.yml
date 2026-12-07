@@ -1,0 +1,102 @@
+name: Build & Release Blender Extension
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release-extension:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build extension archive & index.json
+        run: |
+          python3 - << 'PYEOF'
+          import hashlib
+          import json
+          import os
+          import re
+          import zipfile
+
+          src_dir = "cinefilm_realism"
+          with open(os.path.join(src_dir, "blender_manifest.toml"), "r", encoding="utf-8") as f:
+              manifest = f.read()
+
+          def get_field(key, default=""):
+              m = re.search(rf'^\s*{key}\s*=\s*"([^"]+)"', manifest, flags=re.MULTILINE)
+              return m.group(1) if m else default
+
+          ext_id = get_field("id", "cinefilm_realism")
+          version = get_field("version", "2.0.0")
+          name = get_field("name", "CineFilm Realism Compositor")
+          tagline = get_field("tagline", "")
+          maintainer = get_field("maintainer", "khallure studios")
+          blender_min = get_field("blender_version_min", "5.0.0")
+          website = get_field("website", "")
+
+          os.makedirs("dist", exist_ok=True)
+          zip_name = f"{ext_id}-{version}.zip"
+          zip_path = os.path.join("dist", zip_name)
+
+          with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+              for root, dirs, files in os.walk(src_dir):
+                  dirs[:] = [d for d in dirs if d != "__pycache__" and not d.startswith(".")]
+                  for fn in sorted(files):
+                      if fn.endswith((".pyc", ".pyo")):
+                          continue
+                      full = os.path.join(root, fn)
+                      arc = os.path.relpath(full, src_dir)
+                      zf.write(full, arc)
+
+          sha = hashlib.sha256()
+          with open(zip_path, "rb") as f:
+              for chunk in iter(lambda: f.read(65536), b""):
+                  sha.update(chunk)
+
+          tag = os.environ.get("GITHUB_REF_NAME", f"v{version}")
+          repo = os.environ["GITHUB_REPOSITORY"]
+          index_payload = {
+              "version": "v1",
+              "blocklist": [],
+              "data": [
+                  {
+                      "schema_version": "1.0.0",
+                      "id": ext_id,
+                      "name": name,
+                      "tagline": tagline,
+                      "version": version,
+                      "type": "add-on",
+                      "maintainer": maintainer,
+                      "license": ["SPDX:GPL-3.0-or-later"],
+                      "blender_version_min": blender_min,
+                      "website": website,
+                      "tags": ["Compositing", "Camera", "Render"],
+                      "archive_url": f"https://github.com/{repo}/releases/download/{tag}/{zip_name}",
+                      "archive_size": os.path.getsize(zip_path),
+                      "archive_hash": f"sha256:{sha.hexdigest()}",
+                  }
+              ],
+          }
+          with open(os.path.join("dist", "index.json"), "w", encoding="utf-8") as f:
+              json.dump(index_payload, f, indent=2)
+          print(f"Built {zip_path} ({os.path.getsize(zip_path)} bytes)")
+          PYEOF
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/index.json
+          generate_release_notes: true

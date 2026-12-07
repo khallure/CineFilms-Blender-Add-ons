@@ -1,91 +1,81 @@
-# Panduan Pakai CineFilm Realism Compositor (Blender 5.3+)
+# Panduan Pakai CineFilm Realism Compositor (`v2.0.0` · khallure studios)
 
-Skrip [CineFilm_Realism_Compositor.py](CineFilm_Realism_Compositor.py) mengubah render 3D atau gambar jadi (PNG/JPG/EXR) agar terasa seperti **rekaman kamera film sungguhan** (*cinema look*) dengan kontrol penuh.
-
----
-
-## 1. Cara Import & Jalankan (Paling Cepat — 30 Detik)
-
-1. Buka **Blender 5.3**.
-2. Di bar paling atas, klik tab **Scripting**.
-3. Klik tombol **Open** (ikon folder), lalu pilih file:
-   `CineFilm_Realism_Compositor.py` (dari folder tempat kamu menyimpan add-on ini).
-4. Klik tombol **Run Script** (ikon ▶ di kanan atas editor teks).
-5. Pindah ke tab **Compositing** (atau tetap di **3D Viewport** / **Image Editor**).
-   - Tekan tombol **`N`** di keyboard pada salah satu jendela tersebut (**3D Viewport**, **Compositor**, maupun **Image Editor**), lalu klik tab **CineFilm** di panel sebelah kanan!
-   - Jika belum muncul node-nya di scene baru, klik tombol **Build / Reset CineFilm Nodes** di paling atas panel **CineFilm**.
-
-### Opsi Tambahan: Install Permanen sebagai Add-on
-Kalau ingin tombol **CineFilm** selalu muncul otomatis setiap kali buka Blender tanpa perlu menjalankan skrip ulang:
-1. Di Blender, buka **Edit → Preferences → Add-ons**.
-2. Klik panah kecil di pojok kanan atas (`▾`) → **Install from Disk...**
-3. Pilih file `CineFilm_Realism_Compositor.py`, lalu centang **Compositing: CineFilm Realism Compositor**.
+Extension resmi untuk **Blender 5.0+** (teruji di **Blender 5.3.0**) yang mengubah render 3D maupun gambar jadi (PNG/JPG/EXR) agar terasa seperti **rekaman film kamera bioskop sungguhan** — lengkap dengan **Log-Space color science**, **3D LUT (`.cube`)**, **Aperture Kernel**, **False Color**, dan **Auto-Update 1-Klik langsung di dalam Blender**.
 
 ---
 
-## 2. Dua Cara Pakai (Pilih Sesuai Kebutuhan)
+## 1. Cara Pakai & Auto-Update (Tanpa Uninstall!)
 
-### Mode A — Untuk Scene 3D Kamu Sendiri (Render Langsung dari Blender)
-1. Di panel **CineFilm** (atau di node *Input Source Switch*), pastikan mode aktif adalah **3D Render** (`Switch = Off / tidak dicentang`).
-2. Pastikan **Color Management** (di Properties → Render → Color Management) memakai **AgX** (`AgX - Medium High Contrast`) — tombol **3D Render** di panel CineFilm otomatis mengaturnya untukmu.
-   > *Apa itu AgX?* Bayangkan seperti "lensa digital" pengatur warna modern di Blender yang menjaga cahaya sangat terang tetap halus dan tidak berubah jadi warna neon norak atau putih gosong.
-3. Tekan **`F12`** untuk render, atau nyalakan **Live 3D → Cam** di panel CineFilm supaya efek filmnya langsung kelihatan real-time di jendela 3D (saat lihat dari kamera `Numpad 0`).
+Add-on versi **`v2.0.0`** sekarang berbentuk **Blender Extension** resmi (`cinefilm_realism`), jadi ke depannya kamu **tidak perlu lagi uninstall lalu install ulang** setiap kali ada pembaruan!
 
-### Mode B — Untuk Gambar/Render yang Sudah Jadi (PNG / JPG / EXR)
-1. Di panel sebelah kanan **CineFilm**, klik **Load Image (PNG/JPG/EXR)** dan pilih file gambarmu.
-2. Skrip akan otomatis:
-   - Memasukkan gambarmu ke node **External Image**
-   - Memindahkan sakelar ke gambar luar (**On**)
-   - Menyamakan ukuran resolusi render persis dengan ukuran gambarmu
-   - Mengatur Color Management ke **Standard** (untuk PNG/JPG agar warnanya tidak dobel digelapkan/dicerahkan) atau **AgX** (untuk file EXR 32-bit).
-3. Tekan **`F12`** untuk melihat hasil akhirnya di jendela Render, lalu **Image → Save As** untuk menyimpan.
-   *(Tip: klik **View → Backdrop** di Compositor jika ingin melihat preview-nya langsung di belakang node!)*
+### Cara Update Otomatis di Dalam Blender:
+1. Tekan **`N`** di **3D Viewport**, **Compositor**, atau **Image Editor**, lalu buka tab **`CineFilm`**.
+2. Buka bagian paling bawah: **`6. Auto-Update (v2.0.0)`**.
+3. Klik **`Cek Update`** → lalu **`Update Sekarang`** *(atau pilih **`Via Repo Lokal`** jika ingin sinkron cepat dari folder Git di PC-mu tanpa internet, atau **`Via GitHub`** jika internet & `Allow Online Access` di Preferences Blender sudah aktif)*.
+4. Tunggu 1–2 detik — file add-on akan otomatis diperbarui dan dimuat ulang. Semua **User Preset** buatanmu tersimpan aman di folder profil Blender sehingga tidak akan terhapus!
+
+### Jika Ingin Menjalankan Cepat via Tab Scripting:
+Kamu juga masih bisa membuka [CineFilm_Realism_Compositor.py](CineFilm_Realism_Compositor.py) di tab **Scripting** lalu klik **Run Script (`▶`)**.
 
 ---
 
-## 3. Penjelasan 6 Preset Siap Pakai
+## 2. Alur Kerja Dasar
 
-| Nama Preset | Cocok Untuk & Karakter Visual |
-|---|---|
-| **Kodak 2383 Warm Cinema** | **Standar film bioskop.** Hangat natural, kontras pas, halation & grain 35mm halus. Cocok untuk hampir semua scene. |
-| **Dreamy Golden Commercial** | **Iklan mewah & dreamy.** Cahaya emas lembut (*Pro-Mist* + *Bloom*), ditambah kilau bintang 4-sudut pada pantulan logam/kaca. |
-| **Moody Teal & Orange** | **Film drama / malam / misteri.** Area gelap kebiruan-teal, cahaya terang hangat, dan garis cahaya *anamorphic* lebar. |
-| **Anamorphic Night & Glow** | **Lampu malam, lentera, neon.** Garis cahaya horizontal biru-perak ala lensa bioskop mahal + pantulan *lens ghost*. |
-| **Clean Photoreal Studio** | **Foto produk komersial / brand sensitif warna.** Bikin terasa seperti foto kamera asli tanpa mengubah warna brand/kemasan. |
-| **Soft Pastel Film Dream** | **Lembut & nostalgia.** Hitam yang agak matte/abu lembut, cahaya berembun halus, warna pastel tenang. |
+### Mode A — Untuk Scene 3D Langsung (Cycles / EEVEE)
+1. Di bagian **1. Setup & Sumber Gambar**, klik **`Build / Reset`** *(atau klik **`Insert (Keep)`** jika kamu sudah punya susunan node sendiri di scene dan tidak mau node lamamu terhapus)*.
+2. Pilih profil warna di baris **`Color:`**:
+   - **`AgX`** *(Disarankan)* — paling natural untuk render 3D filmik agar cahaya terang tidak gosong atau jadi neon norak.
+   - **`ACES 2`** — standar industri film/VFX lintas aplikasi.
+   - **`PBR`** *(Khronos PBR Neutral)* — paling cocok untuk produk/iklan komersial yang warna mereknya wajib akurat 100%.
+3. Nyalakan **`Live 3D: Cam`** supaya efek film langsung terlihat saat kamu melihat lewat kamera (`Numpad 0`), atau tekan **`F12`** untuk render akhir.
+
+### Mode B — Untuk Gambar Jadi (PNG / JPG / EXR)
+1. Klik **`Load Image`** lalu pilih gambar kamu.
+2. Add-on otomatis menyamakan resolusi, mengaktifkan mode **`Standard + LDR Image Mode`** *(khusus PNG/JPG agar bloom, streaks & halation tetap menyala indah)* atau **`AgX`** *(untuk file EXR/HDR 32-bit)*.
 
 ---
 
-## 4. Kamus Kontrol Lengkap (11 Panel di Node `CineFilm Realism Master`)
+## 3. Fitur-Fitur Baru di `v2.0.0`
 
-Klik tiap kotak parameter di node **CineFilm Realism Master** (atau centang **"Tampilkan Semua Slider di Sidebar"** di panel `CineFilm`). Kamu bisa mematikan/menyalakan tiap efek lewat kotak centang di sebelah nama panelnya:
+### A. 10 Preset Film Bioskop + Simpan Preset Sendiri
+Buka bagian **2. Preset Film**:
+- **Kodak 2383 Warm Cinema** · **Dreamy Golden Commercial** · **Moody Teal & Orange** · **Anamorphic Night & Glow** · **Clean Photoreal Studio** · **Soft Pastel Film Dream**
+- **Fujifilm 3513 Emerald Cinema** *(Baru)* — warna hijau-emerald sejuk khas film Jepang.
+- **CineStill 800T Night Halation** *(Baru)* — nuansa malam tungsten dengan aura merah halation kuat di sekitar lampu.
+- **Kodak Portra 400 Editorial** *(Baru)* — warna hangat lembut, sangat cocok untuk potret & produk editorial.
+- **Ilford HP5 Classic B&W** *(Baru)* — hitam-putih klasik dengan kontras perak & grain 400-speed ekspresif.
+- Klik tombol **`Save`** di baris *User Presets* untuk menyimpan racikan slider kamu sendiri (tersimpan permanen ke file `.json`).
 
-1. **01. Exposure & White Balance**
-   - *Exposure*: Terang-gelap awal sebelum efek cahaya diproses.
-   - *Warmth (-Cool / +Warm)*: Geser kiri untuk nuansa dingin/biru, kanan untuk nuansa hangat/emas.
-   - *Tint*: Koreksi halus hijau vs magenta.
-2. **02. Dreamy Glow (Pro-Mist)**
-   - Seperti memasang filter kaca *Black Pro-Mist* di depan lensa kamera: cahaya terang memendar lembut dan menyatu alami ke sekelilingnya tanpa bikin gambar jadi buram.
-3. **03. Highlight Bloom**
-   - Pendar cahaya yang lebih rapat di titik paling terang (pantulan emas, lampu, matahari).
-4. **04. Anamorphic & Star Streaks**
-   - Garis cahaya memanjang dari titik sangat terang. Atur *Streaks Count = 2* (sudut `0°`) untuk garis horizontal ala film bioskop, atau `4` / `6` untuk kilau bintang!
-5. **05. 35mm Film Halation**
-   - Efek khas pita film 35mm asli: muncul aura tipis berwarna merah-oranye di pinggir benda yang sangat terang/kontras tinggi, bikin gambar terasa organik dan tidak "terlalu digital".
-6. **06. Lens Ghosts**
-   - Bulatan/pantulan optik tipis di seberang sumber cahaya terang, seperti cahaya memantul di dalam kaca lensa kamera.
-7. **07. Camera Lens Optics**
-   - *Lens Softness*: Menghilangkan kesan pinggiran 3D yang terlalu tajam seperti pisau (cukup `0.2 - 0.5 px`).
-   - *Lens Distortion*: Lengkungan lensa sangat halus (negatif = sedikit cembung seperti lensa 35mm).
-   - *Chromatic Aberration*: Geseran warna RGB tipis di pinggir frame seperti lensa kamera sungguhan.
-8. **08. Film Color Grade**
-   - *Split Tone (Shadows / Midtones / Highlights Tint)*: Memberi warna halus terpisah antara area gelap, tengah, dan terang.
-   - *Filmic Contrast*: Kurva huruf **S** halus agar gelap lebih dalam dan terang lebih hidup tanpa pecah.
-   - *Shadow Lift (Matte Black)*: Mengangkat warna hitam pekat menjadi hitam matte lembut seperti cetakan film, tanpa membuat warna terang ikut pudar.
-9. **09. Optical Vignette**
-   - Penggelapan halus di pojok-pojok frame supaya mata penonton fokus ke tengah objek. *Vignette Roundness = 0* mengikuti bentuk layar, *1* berbentuk lingkaran.
-10. **10. 35mm Film Grain**
-    - Tekstur bintik halus ala rol film 35mm (mengikuti terang-gelap sehingga tidak merusak bagian gelap pekat atau putih terang). Aktifkan *Animate Grain* jika kamu merender video agar bintiknya bergerak hidup di setiap frame.
-11. **11. Micro Sharpen & Master**
-    - *Micro Sharpen*: Mengembalikan kerenyahan detail halus setelah efek optik lensa.
-    - *Master Mix (Before/After)*: Geser ke `0.0` untuk melihat gambar mentah asli, `1.0` untuk efek film penuh (atau tekan tombol **Toggle Before / After** di sidebar).
+### B. Custom 3D LUT Loader (`.cube`)
+Punya file LUT `.cube` favorit (dari DaVinci Resolve / Premiere / kamera)?
+1. Di bagian **3. Custom 3D LUT (`.cube`)**, klik **`Load .cube LUT`** dan pilih file `.cube`-mu.
+2. Atur kekuatan efek lewat slider **`LUT Strength`**, dan pilih **`LUT Log Space (AgX Log)`** (nyalakan jika LUT-mu dirancang untuk kamera Log, atau matikan jika LUT-mu untuk Rec.709/sRGB standar).
+
+### C. Alat Inspeksi Sinematografer & Performa
+Di bagian **4. Kontrol Cepat & Inspeksi**:
+- **`A/B`**: Kedip bolak-balik Before (asli) vs After (hasil CineFilm).
+- **`Split Wipe`**: Menampilkan garis pembelah layar kiri = Asli, kanan = Hasil CineFilm *(bisa digeser posisinya atau diputar sudutnya)*.
+- **`False Color`**: Mengubah layar sementara menjadi peta warna pengukur cahaya ala kamera bioskop ARRI:
+  - *Ungu/Biru tua* = terlalu gelap/hilang detail
+  - *Abu-abu / Hijau / Pink* = area tengah & tone kulit ideal
+  - *Kuning / Merah menyala* = terlalu terang / nyaris pecah (*overexposed*)
+- **`Draft (Fast)` vs `Final (High)`**: Pakai **Draft** supaya preview viewport ringan saat utak-atik cahaya, lalu pindahkan ke **Final** sebelum render akhir!
+
+---
+
+## 4. Ringkasan 14 Tahap di Node `CineFilm Realism Master`
+
+1. **01. Exposure & White Balance** — Eksposur, hangat/dingin (Kelvin), tint hijau-magenta, dan LDR Highlight Knee.
+2. **02. Dreamy Glow (Pro-Mist)** — Pendar cahaya lembut ala filter kaca *Black Pro-Mist*.
+3. **03. Highlight Bloom** — Pendar rapat di titik cahaya paling terang.
+4. **04. Optical Aperture Kernel** *(Baru)* — Bloom yang meniru bentuk bilah lubang lensa asli (*Bokeh Kernel* 3–12 bilah).
+5. **05. Anamorphic & Star Streaks** — Garis cahaya horizontal bioskop (`Count = 2`) atau bintang (`4–16`).
+6. **06. 35mm Film Halation** *(Upgrade)* — Aura dua lapis (inti oranye + pendaran merah tua emulsi film 35mm).
+7. **07. Lens Ghosts & Dirt** *(Upgrade)* — Pantulan kaca lensa internal + debu optik halus yang hanya menyala saat tersorot cahaya terang.
+8. **08. Camera Lens Optics** — Kelembutan lensa mikro, lengkungan optik, dan geseran warna pinggir (*chromatic aberration*).
+9. **09. Log Film Color & Density** *(Upgrade)* — Mengolah warna di ruang logaritmik **`AgX Log`** + **Film Density CMY** *(membuat warna makin pekat & dalam layaknya tinta film asli, bukan makin silau seperti neon digital)* + Split Tone + Kurva S + Matte Black Toe.
+10. **10. Custom 3D LUT (`.cube`)** *(Baru)* — Menjalankan file `.cube` 3D LUT dengan interpolasi halus di GPU.
+11. **11. Optical Vignette** — Penggelapan tepi yang aman di rasio landscape (`16:9`) maupun vertikal (`9:16`).
+12. **12. 35mm Grain & Gate Motion** *(Upgrade)* — 100% memakai **`SceneTime`** bawaan Blender 5.3 (**bebas Python driver**, anti-blokir render farm) dengan butiran multi-skala, **Gate Weave** *(goyangan mikro proyektor)*, dan **Film Breath** *(kedipan exposure organik antar frame)*.
+13. **13. Micro Sharpen & Letterbox** *(Baru)* — Penajaman detail halus + bar hitam sinema (`1.85:1` / `2.39:1 Cinemascope`).
+14. **14. Master Mix, Wipe & False Color** *(Baru)* — Master Blend, Split-Screen Wipe, False Color, dan pengembalian alpha asli.
